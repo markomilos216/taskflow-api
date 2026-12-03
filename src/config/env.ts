@@ -5,5 +5,6 @@ dotenv.config();
 export const env = {
     port: Number(process.env.PORT ?? 3000),
     isProduction: (process.env.NODE_ENV ?? 'development') === 'production',
-    nodeEnv: process.env.NODE_ENV ?? 'development'
+    nodeEnv: process.env.NODE_ENV ?? 'development',
+    logLevel: process.env.LOG_LEVEL ?? 'info'
 } as const;
