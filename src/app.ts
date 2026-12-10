@@ -12,4 +12,6 @@ export const createApp = () => {
 
     app.use(notFound);
     app.use(errorHandler);
+
+    return app;
 }
