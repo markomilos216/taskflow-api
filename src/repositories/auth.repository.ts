@@ -1,8 +1,8 @@
 import { pool } from "../lib/db";
-import { dbUserRow, User } from "../types/user";
+import { DbUserRow, DbUserWithPasswordRow, User } from "../types/user";
 
 export const findUserByEmail = async (email: string): Promise<User | null> => {
-    const result = await pool.query<dbUserRow>(
+    const result = await pool.query<DbUserRow>(
         `SELECT id, email, role, created_at 
         FROM users 
         WHERE email = $1`,
@@ -15,7 +15,7 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
 }
 
 export const createUser = async (email: string, passwordHash: string): Promise<User> => {
-    const result = await pool.query<dbUserRow>(
+    const result = await pool.query<DbUserRow>(
         `
             INSERT INTO users (email, password_hash)
             VALUES($1, $2)
@@ -31,7 +31,19 @@ export const createUser = async (email: string, passwordHash: string): Promise<U
     return mapRowToUser(row);  
 };
 
-const mapRowToUser = (row: dbUserRow): User => {
+export const findUserByEmailWithPassword = async (email: string): Promise<DbUserWithPasswordRow | null> => {
+    const result = await pool.query<DbUserWithPasswordRow>(
+        `
+            SELECT id, email, role, password_hash, created_at
+            FROM users
+            WHERE email = $1;
+        `, [email]
+    );
+
+    return result.rows[0] ?? null;
+}
+
+const mapRowToUser = (row: DbUserRow): User => {
     return {
         id: row.id,
         email: row.email,

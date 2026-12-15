@@ -5,13 +5,19 @@ export type User = {
     createdAt: Date;
 };
 
-export type dbUserRow = {
+export type DbUserRow = {
     id: string;
     email: string;
     role: string;
     created_at: Date;
 };
 
-export type dbUserWithPasswordRow = dbUserRow & {
+export type DbUserWithPasswordRow = DbUserRow & {
     password_hash: string | null;
+}
+
+export type TokenPayload = {
+    userId: string;
+    email: string;
+    role: string;
 }

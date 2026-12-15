@@ -1,6 +1,7 @@
 import { BCRYPT_SALT_ROUNDS, MIN_PASSWORD_LENGTH } from "../constants/auth.constants";
 import { AppError } from "../errors/AppError";
-import { createUser, findUserByEmail } from "../repositories/auth.repository";
+import { signAccessToken } from "../lib/jwt";
+import { createUser, findUserByEmail, findUserByEmailWithPassword } from "../repositories/auth.repository";
 import bcrypt from 'bcrypt';
 
 export const registerUser = async (email: string, password: string): Promise<void> => {
@@ -22,4 +23,31 @@ export const registerUser = async (email: string, password: string): Promise<voi
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
     await createUser(normalizedEmail, passwordHash);
+};
+
+export const loginUser = async (email: string, password: string): Promise<{accessToken: string}> => {
+    if (!email || !password) {
+        throw new AppError(400, 'Email and password are required.');
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = await findUserByEmailWithPassword(normalizedEmail);
+
+    if (!user?.password_hash) {
+        throw new AppError(401, 'Invalid email or password.');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+
+    if (!isPasswordValid) {
+        throw new AppError(401, 'Invalid email or password.');
+    }
+
+    const accessToken = signAccessToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role
+    });
+
+    return {accessToken};
 }
